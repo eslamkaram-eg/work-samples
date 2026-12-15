@@ -1,0 +1,14 @@
+{
+ "rows_in": 465,
+ "swapped_fixed": 27,
+ "name_cleaned": 227,
+ "phone_fixed": 346,
+ "phone_bad": 0,
+ "email_fixed": 46,
+ "email_bad": 0,
+ "date_fixed": 310,
+ "date_bad": 0,
+ "city_cleaned": 98,
+ "duplicates_removed": 45,
+ "rows_out": 420
+}
