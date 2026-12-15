@@ -1,0 +1,76 @@
+{
+ "name": "KB assistant — answer from documents",
+ "nodes": [
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "kb-ask",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "a1000000-0000-4000-8000-000000000001",
+   "name": "Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    -420,
+    0
+   ],
+   "webhookId": "a1000000-0000-4000-8000-0000000000aa"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Documents the assistant is allowed to answer from.\nconst DOCS = [{\"id\": \"hr-1\", \"title\": \"سياسة الإجازة السنوية\", \"text\": \"كل موظف بدوام كامل له 21 يوم إجازة سنوية مدفوعة تُحسب من تاريخ التعيين. الإجازة تُطلب قبل 5 أيام عمل على الأقل من خلال النموذج الداخلي، ويوافق عليها المدير المباشر. الأيام غير المستخدمة تُرحّل للسنة التالية بحد أقصى 5 أيام، ولا تُصرف نقدًا إلا عند انتهاء الخدمة.\"}, {\"id\": \"hr-2\", \"title\": \"الإجازة المرضية\", \"text\": \"الإجازة المرضية حتى 3 أيام لا تحتاج شهادة طبية، وتُبلغ المدير في نفس اليوم. أكثر من 3 أيام تحتاج شهادة طبية معتمدة تُسلّم لقسم الموارد البشرية خلال 48 ساعة. الإجازة المرضية لا تُخصم من رصيد الإجازة السنوية.\"}, {\"id\": \"it-1\", \"title\": \"دليل تركيب برنامج الفاتورة\", \"text\": \"لتركيب البرنامج: نزّل الملف من صفحة التحميل، شغّل المثبت، ثم اختر مجلد البيانات. البرنامج يعمل بدون إنترنت ويحفظ البيانات على الجهاز. لو ظهرت رسالة الخطأ 104 فالمشكلة في صلاحيات الكتابة على مجلد البيانات: أغلق البرنامج، شغّله كمسؤول، وأعد المحاولة.\"}, {\"id\": \"it-2\", \"title\": \"النسخ الاحتياطي والاستعادة\", \"text\": \"النسخة الاحتياطية تُؤخذ تلقائيًا كل يوم عند إغلاق البرنامج وتُحفظ في مجلد backup داخل مجلد البيانات. للاستعادة: افتح البرنامج، اختر استعادة من نسخة احتياطية، وحدد أحدث ملف بتاريخ اليوم المطلوب. يُنصح بالاحتفاظ بنسخة خارجية أسبوعيًا على قرص منفصل.\"}];\n\nconst STOP = new Set([\"كام\",\"ايه\",\"إيه\",\"ازاي\",\"إزاي\",\"لو\",\"في\",\"من\",\"على\",\"عن\",\"هل\",\"اللي\",\"ال\",\"أن\",\"ان\",\"مع\",\"بعد\",\"قبل\",\"اعمل\",\"أعمل\"]);\n\nfunction norm(s){\n  return (s||\"\").toLowerCase()\n    .replace(/[\\u064B-\\u0652\\u0640]/g,\"\")\n    .replace(/[\\u060C\\u061B\\u061F\\u066B\\u066C]/g,\" \")\n    .replace(/[\\u0623\\u0625\\u0622]/g,\"\\u0627\")\n    .replace(/\\u0649/g,\"\\u064A\").replace(/\\u0629/g,\"\\u0647\")\n    .replace(/[^\\w\\u0600-\\u06FF\\s]/g,\" \")\n    .replace(/\\s+/g,\" \").trim();\n}\nfunction stem(w){\n  if (w.startsWith(\"ال\") && w.length>4) w = w.slice(2);\n  for (const suf of [\"ه\",\"ين\",\"ات\",\"ون\",\"ي\",\"ت\"]) {\n    if (w.length>4 && w.endsWith(suf)) { w = w.slice(0,-suf.length); break; }\n  }\n  return w;\n}\nconst toks = s => norm(s).split(\" \").filter(w=>w.length>2).map(stem);\n\nfunction score(q, doc){\n  const qt = toks(q).filter(w=>!STOP.has(w));\n  const dt = toks(doc.text + \" \" + doc.title);\n  const titleSet = new Set(toks(doc.title));\n  const set = new Set(dt);\n  let hit = 0;\n  for (const w of qt){\n    if (set.has(w)) hit += 1;\n    else if (dt.some(x=>x.length>=3 && (x.startsWith(w.slice(0,3)) || w.startsWith(x.slice(0,3))))) hit += 0.5;\n  }\n  const bonus = qt.filter(w=>titleSet.has(w)).length * 0.15;\n  return {s: qt.length ? hit/qt.length + bonus : 0, qt};\n}\n\nconst q = ($json.body && ($json.body.question || $json.body.q)) || \"\";\nlet best = {s:0, doc:null, qt:[]};\nfor (const d of DOCS){\n  const r = score(q, d);\n  if (r.s > best.s) best = {s:r.s, doc:d, qt:r.qt};\n}\n\nif (!best.doc || best.s < 0.45){\n  return [{json:{answer:\"مفيش مستند فيه الإجابة دي.\", source:null, score:Number(best.s.toFixed(2)), question:q}}];\n}\n\nconst sentences = best.doc.text.split(/(?<=[.!؟])\\s+/).filter(Boolean);\nconst ranked = sentences.map(x=>({x, k: best.qt.filter(w=>norm(x).includes(w.slice(0,3))).length}))\n                        .sort((a,b)=>b.k-a.k);\nconst take = ranked.filter(o=>o.k>0).slice(0,2).map(o=>o.x);\n\nreturn [{json:{\n  answer: take.length ? take.join(\" \") : sentences[0],\n  source: {id: best.doc.id, title: best.doc.title},\n  score: Number(best.s.toFixed(2)),\n  question: q\n}}];\n"
+   },
+   "id": "a1000000-0000-4000-8000-000000000002",
+   "name": "Retrieve and answer",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    -180,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "options": {}
+   },
+   "id": "a1000000-0000-4000-8000-000000000003",
+   "name": "Respond to Webhook",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    80,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "node": "Retrieve and answer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Retrieve and answer": {
+   "main": [
+    [
+     {
+      "node": "Respond to Webhook",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "pinData": {}
+}
