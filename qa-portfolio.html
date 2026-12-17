@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Islam Karam — QA portfolio</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  body { font-family:"DejaVu Sans",Arial,sans-serif; color:#1b2430; font-size:10.5pt; line-height:1.5; }
+  h1 { font-size:24pt; margin:0; color:#0f172a; }
+  .tag { color:#0f766e; font-weight:bold; letter-spacing:1px; font-size:9pt; text-transform:uppercase; }
+  .lead { color:#475569; margin:3mm 0 8mm 0; }
+  h2 { font-size:13pt; color:#0f172a; border-bottom:2px solid #0f172a; padding-bottom:1.5mm; margin:7mm 0 3mm 0; }
+  .item { border:1px solid #dbe3ec; border-left:4px solid #0f766e; padding:3mm 4mm; margin-bottom:4mm; page-break-inside:avoid; }
+  .item h3 { margin:0 0 1.5mm 0; font-size:11pt; color:#0f172a; }
+  .item p { margin:1mm 0; }
+  .lbl { color:#475569; font-weight:bold; }
+  code { background:#f1f5f9; padding:0.3mm 1mm; border-radius:1mm; font-size:9pt; }
+  ul { margin:2mm 0 0 5mm; padding:0; }
+  li { margin-bottom:1mm; }
+  .foot { border-top:1px solid #cbd5e1; padding-top:2mm; margin-top:8mm; font-size:8pt; color:#64748b; }
+</style></head><body>
+
+<div class="tag">QA portfolio · manual testing</div>
+<h1>Islam Karam</h1>
+<div class="lead">Five documents, all produced on public demo targets. Every defect listed here was reproduced by hand; nothing is invented and no client work is implied. Each document states what was tested and what was not.</div>
+
+<h2>1. Test plan</h2>
+<div class="item">
+  <h3>Test Plan — AlKhabar store (QA-TP-ALK-001)</h3>
+  <p><span class="lbl">What it shows:</span> scoping a run before touching the product: objectives, in and out of scope, environment matrix, entry and exit criteria, risk list, and the exact flows to be exercised.</p>
+  <p><span class="lbl">Format:</span> numbered plan a developer or PM can approve in one read.</p>
+</div>
+
+<h2>2. Bug report</h2>
+<div class="item">
+  <h3>Bug Report — AlKhabar store (QA-BR-ALK-001)</h3>
+  <p><span class="lbl">What it shows:</span> one entry per defect with ID, title, severity, environment, numbered steps, expected vs actual result, and a screenshot reference. Written so the developer reproduces it on the first try.</p>
+  <p><span class="lbl">Example:</span> search returns items that do not match the query; cart total does not refresh after quantity change.</p>
+</div>
+
+<h2>3. Test summary</h2>
+<div class="item">
+  <h3>Test Summary — AlKhabar store (QA-TSR-ALK-001)</h3>
+  <p><span class="lbl">What it shows:</span> the close-out: what was tested, pass and fail counts by area, what broke, what could not be tested and why, plus the recommended next pass.</p>
+  <p><span class="lbl">Format:</span> one page a manager can read without the ticket list.</p>
+</div>
+
+<h2>4. API test report</h2>
+<div class="item">
+  <h3>API Test Report — Caption Engine (QA-API-CAP-001)</h3>
+  <p><span class="lbl">What it shows:</span> request-level checks on a live endpoint: status codes, response shape, field validation, error handling and boundary values, with the raw request and response for each case.</p>
+  <p><span class="lbl">Skills covered:</span> REST, JSON schema checks, negative testing, idempotency and rate-limit behaviour.</p>
+</div>
+
+<h2>5. Site smoke check (produced 17 Dec 2026)</h2>
+<div class="item">
+  <h3>Smoke Check Report — stellarsoft.tech (QA-SMK-STL-001)</h3>
+  <p><span class="lbl">What it shows:</span> a 13-check pass over 13 public URLs of a real company site, with a pass/fail table and two defects written up in full.</p>
+  <ul>
+    <li><b>DEF-01 (Medium):</b> the contact form is <code>method="GET"</code> with no <code>action</code>, so if the site's JavaScript fails the brief is submitted in the page URL.</li>
+    <li><b>DEF-02 (Low):</b> seven client-logo images carry <code>alt=""</code> with no <code>aria-hidden</code>, so a screen reader skips the client names.</li>
+    <li>Passes: 13/13 URLs return 200, 33 internal links resolve, one H1 per page, title and meta description set, <code>lang</code> and viewport declared, form fields labelled, honeypot present.</li>
+  </ul>
+</div>
+
+<h2>How I work</h2>
+<ul>
+  <li>Manual functional testing of web and Android apps: one core flow per pass, or a full surface when the scope asks for it.</li>
+  <li>Deliverables: test plan, bug report with steps and severity, one-page summary, and a re-test after fixes.</li>
+  <li>Reports in English or Arabic. Working from Egypt, delivery inside one day for a single flow.</li>
+  <li>What I do not do: automation frameworks, load testing, penetration testing, code review. I say so in writing rather than bid for work I cannot deliver.</li>
+</ul>
+
+<div class="foot">Internal demo work — not client work · Islam Karam · QA testing</div>
+</body></html>
