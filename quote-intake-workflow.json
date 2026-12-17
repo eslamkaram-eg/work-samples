@@ -1,0 +1,287 @@
+{
+  "name": "Quote request intake — form to queue to acknowledgement",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "quote-request",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Quote form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "a1f3c7d2-1111-4a2b-9c3d-000000000001"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node — validate, de-duplicate and score incoming quote requests.\nconst EMAIL = /^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$/;\nconst PHONE = /^\\+?\\d{9,15}$/;\nconst URGENT = ['urgent', 'today', 'asap', 'now', 'this week', 'tomorrow'];\nconst FIELDS = ['name', 'email', 'phone', 'destination', 'dates', 'travellers', 'budget', 'message'];\n\nconst seen = new Set();\nconst out = [];\n\nfor (const item of $input.all()) {\n  const b = item.json.body || item.json;\n  const r = {};\n  for (const f of FIELDS) r[f] = (b[f] === undefined || b[f] === null) ? '' : String(b[f]).trim();\n\n  const contactOk = EMAIL.test(r.email) || PHONE.test(r.phone.replace(/[\\s-]/g, ''));\n  if (!r.name || !contactOk) {\n    out.push({ json: { valid: false, reason: !r.name ? 'missing name' : 'invalid contact', ...r } });\n    continue;\n  }\n\n  const key = (r.email || r.phone).toLowerCase();\n  if (seen.has(key)) {\n    out.push({ json: { valid: false, reason: 'duplicate in this batch', ...r } });\n    continue;\n  }\n  seen.add(key);\n\n  const text = (r.message + ' ' + r.dates).toLowerCase();\n  const score = URGENT.reduce((n, w) => n + (text.includes(w) ? 1 : 0), 0);\n  const id = 'REQ-' + String(Date.now()).slice(-6) + '-' + out.length;\n\n  out.push({\n    json: {\n      valid: true,\n      id: id,\n      received: new Date().toISOString(),\n      priority: score > 0 ? 'high' : 'normal',\n      ...r,\n      ack_subject: 'We have your request — Tilal Creative',\n      ack_body:\n        'Hi ' + (r.name.split(' ')[0] || 'there') + ',\\n\\n' +\n        'Thanks for the details. We have your request and will come back within 4 working hours with options.\\n\\n' +\n        'Your reference: ' + id + '\\n\\n' +\n        'Tilal Creative\\nhttps://tilalcreative.github.io/',\n    },\n  });\n}\n\nreturn out;\n"
+      },
+      "name": "Validate & score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Valid request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Queue",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "name": "Append to queue",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "tilalcreative@gmail.com",
+        "toEmail": "={{ $json.email || $json.phone }}",
+        "subject": "={{ $json.ack_subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.ack_body }}",
+        "options": {}
+      },
+      "name": "Send acknowledgement",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        920,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "name": "Drop invalid",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Every morning 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Queue",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "name": "Read queue",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node — build the daily digest from the queue sheet.\nconst rows = $input.all().map(i => i.json);\nconst high = rows.filter(r => (r.priority || '') === 'high');\nconst normal = rows.filter(r => (r.priority || '') !== 'high');\nconst today = new Date().toISOString().slice(0, 10);\nconst lines = rows.filter(r => String(r.received || '').slice(0, 10) === today);\nconst body =\n  'Quote queue — ' + today + '\\n\\n' +\n  'New today: ' + lines.length + '  (high: ' + high.length + ', normal: ' + normal.length + ')\\n\\n' +\n  lines.slice(0, 20).map(r =>\n    '- [' + (r.priority || 'normal') + '] ' + (r.name || '') + ' · ' + (r.destination || 'no destination') +\n    ' · ' + (r.dates || 'no dates') + ' · ' + (r.travellers || '?') + ' travellers'\n  ).join('\\n');\nreturn [{ json: { subject: 'Quote queue digest — ' + today, body: body || 'No new requests today.' } }];"
+      },
+      "name": "Build digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "tilalcreative@gmail.com",
+        "toEmail": "front-desk@example.com",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body }}",
+        "options": {}
+      },
+      "name": "Send digest",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        680,
+        640
+      ]
+    }
+  ],
+  "connections": {
+    "Quote form": {
+      "main": [
+        [
+          {
+            "node": "Validate & score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & score": {
+      "main": [
+        [
+          {
+            "node": "Valid request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid request?": {
+      "main": [
+        [
+          {
+            "node": "Append to queue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Drop invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to queue": {
+      "main": [
+        [
+          {
+            "node": "Send acknowledgement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every morning 08:00": {
+      "main": [
+        [
+          {
+            "node": "Read queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read queue": {
+      "main": [
+        [
+          {
+            "node": "Build digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build digest": {
+      "main": [
+        [
+          {
+            "node": "Send digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
