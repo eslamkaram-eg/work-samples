@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إسلام كرم — خدمات تطوير المواقع والتطبيقات</title>
+<meta name="description" content="تطوير مواقع وتطبيقات، أتمتة، موشن جرافيك، تصميم، مونتاج، اختبار برمجيات، ERP ومحاسبة، بيانات ووكلاء ذكاء اصطناعي. اطلب عرض سعر.">
+<meta name="theme-color" content="#0f2a3f">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0f1c26;--mut:#5b6b78;--line:#dfe7ee;--bg:#f7fafc;--card:#fff;--brand:#0f766e;--brand2:#14b8a6;--accent:#f59e0b}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header{background:linear-gradient(160deg,#0f2a3f,#12405a 55%,#0f766e);color:#fff;padding:26px 0 34px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.brand{font-weight:800;font-size:19px;letter-spacing:.2px}
+.brand span{color:#7fe3d4}
+.lang{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:7px 15px;font:inherit;font-size:14px;cursor:pointer}
+h1{font-size:29px;line-height:1.35;font-weight:800;margin-bottom:12px}
+.lead{color:#cfe3ec;font-size:16.5px;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:6px 13px;font-size:13.5px;color:#eaf6f9}
+main{padding:34px 0 10px}
+h2{font-size:21px;font-weight:800;margin:0 0 6px}
+.sub{color:var(--mut);font-size:14.5px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 15px;box-shadow:0 1px 2px rgba(16,42,64,.05)}
+.card h3{font-size:16.5px;font-weight:800;margin-bottom:5px;display:flex;align-items:center;gap:9px}
+.card p{color:var(--mut);font-size:14.5px;line-height:1.6}
+.ic{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#e6f5f3;color:var(--brand);display:grid;place-items:center;font-size:15px;font-weight:800}
+.samples{display:grid;grid-template-columns:1fr;gap:12px}
+.sample{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;transition:border-color .15s,transform .15s}
+.sample:hover{border-color:var(--brand2);transform:translateY(-1px)}
+.sample b{display:block;font-size:16px;margin-bottom:3px}
+.sample small{color:var(--mut);font-size:13.5px}
+.sample .go{color:var(--brand);font-size:13.5px;font-weight:700;margin-top:7px;display:inline-block}
+.steps{display:grid;grid-template-columns:1fr;gap:12px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px 15px 16px;position:relative}
+.step b{display:block;font-size:15.5px;margin-bottom:3px}
+.step span{color:var(--mut);font-size:14.5px}
+.cta{margin:30px 0 0;background:linear-gradient(150deg,#0f2a3f,#0f766e);border-radius:20px;padding:26px 20px;color:#fff;text-align:center}
+.cta h2{font-size:22px;margin-bottom:8px}
+.cta p{color:#cfe3ec;font-size:15px;margin-bottom:16px}
+.btn{display:inline-block;background:var(--accent);color:#3a2400;font-weight:800;text-decoration:none;padding:13px 26px;border-radius:99px;font-size:16px}
+.btn:hover{filter:brightness(1.06)}
+.note{color:#a9c6d3;font-size:13px;margin-top:12px}
+footer{padding:26px 0 40px;color:var(--mut);font-size:13.5px;text-align:center}
+footer a{color:var(--brand)}
+.lang-en{display:none}
+html[data-lang="en"] .lang-ar{display:none}
+html[data-lang="en"] .lang-en{display:block}
+@media(min-width:720px){
+  header{padding:34px 0 46px}
+  h1{font-size:40px}
+  .lead{font-size:18px}
+  .grid{grid-template-columns:1fr 1fr}
+  .samples{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  main{padding:44px 0 10px}
+  h2{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">Islam Karam <span>·</span></div>
+      <button class="lang" id="langBtn" onclick="setLang()">English</button>
+    </div>
+    <div class="lang-ar">
+      <h1>مواقع وتطبيقات تشتغل من أول مرة.</h1>
+      <p class="lead">ببني مواقع وتطبيقات ويب كاملة، وأتمتة تشيل الشغل اليدوي، وشغل تصميم وموشن ومونتاج واختبار برمجيات — كله من مكان واحد، بتسليم محدد ومتفق عليه قبل ما نبدأ.</p>
+      <div class="chips">
+        <span class="chip">تسليم 24–48 ساعة للمشاريع الصغيرة</span>
+        <span class="chip">كود نظيف وموثّق</span>
+        <span class="chip">تعديلات لحد ما ترضى</span>
+      </div>
+    </div>
+    <div class="lang-en">
+      <h1>Websites and apps that work the first time.</h1>
+      <p class="lead">Full web builds, automation that removes the manual work, plus design, motion, editing and software testing — from one place, with a scope and delivery date agreed before we start.</p>
+      <div class="chips">
+        <span class="chip">24–48 hour delivery on small projects</span>
+        <span class="chip">Clean, documented code</span>
+        <span class="chip">Revisions until it fits</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="lang-ar">
+    <h2>الخدمات</h2>
+    <p class="sub">ثمانية مجالات، كل واحد بيتسلّم لوحده أو مع غيره.</p>
+    <div class="grid">
+      <div class="card"><h3><span class="ic">01</span> تطوير المواقع والتطبيقات</h3><p>مواقع تعريفية، متاجر، لوحات تحكم، وتطبيقات ويب — من الصفر أو على مشروع قايم.</p></div>
+      <div class="card"><h3><span class="ic">02</span> الأتمتة و n8n</h3><p>ربط الأدوات ببعضها وتشغيل الخطوات المتكررة تلقائيًا: طلبات، فواتير، تنبيهات، تقارير.</p></div>
+      <div class="card"><h3><span class="ic">03</span> موشن جرافيك</h3><p>فواصل وشرحات متحركة وأساسات بصرية للفيديوهات والإعلانات.</p></div>
+      <div class="card"><h3><span class="ic">04</span> تصميم جرافيك</h3><p>هوية بصرية، بوسترات، تصاميم سوشيال، وعروض تقديمية.</p></div>
+      <div class="card"><h3><span class="ic">05</span> مونتاج فيديو</h3><p>مونتاج وترتيب وتلوين بسيط وترجمة مكتوبة، لفيديوهات قصيرة أو دروس.</p></div>
+      <div class="card"><h3><span class="ic">06</span> اختبار البرمجيات</h3><p>خطط اختبار، تقارير أخطاء قابلة للتكرار، وتقرير نهائي باللي اتغطى واللي ما اتغطاش.</p></div>
+      <div class="card"><h3><span class="ic">07</span> ERP والمحاسبة</h3><p>تنظيم شيتات، أنظمة حسابات ومخازن، وتقارير مالية تقدر تقرأها.</p></div>
+      <div class="card"><h3><span class="ic">08</span> البيانات ووكلاء الذكاء الاصطناعي</h3><p>تنظيف وتحليل بيانات، لوحات معلومات، ووكلاء يردوا ويشتغلوا على مهام متكررة.</p></div>
+    </div>
+
+    <h2 style="margin-top:34px">أعمال حقيقية شغالة دلوقتي</h2>
+    <p class="sub">افتح أي واحد منهم وشوف بنفسك — مش صور.</p>
+    <div class="samples">
+      <a class="sample" href="https://tilalcreative.github.io/sufra/" target="_blank" rel="noopener"><b>سُفرة — تطبيق وصفات</b><small>120 وصفة في 12 مطبخ، بحث ومفضلة وقائمة تسوق ووضع طهي بمؤقتات، ويشتغل أوفلاين.</small><span class="go">افتح الموقع ←</span></a>
+      <a class="sample" href="https://eslamkaram-eg.github.io/nour/" target="_blank" rel="noopener"><b>نور — منصة تعليمية</b><small>منهج مصري رسمي لست صفوف، دروس وأبحاث وتقدم للطالب ولوحة ولي أمر.</small><span class="go">افتح المنصة ←</span></a>
+      <a class="sample" href="https://eslamkaram-eg.github.io/automation-demo/" target="_blank" rel="noopener"><b>نموذج أتمتة</b><small>سير عمل بيستقبل طلب شحن، يتحقق منه، ويسجّله ويبعت إشعار — بدون تدخل يدوي.</small><span class="go">شوف النموذج ←</span></a>
+      <a class="sample" href="https://eslamkaram-eg.github.io/work-samples/qa-portfolio.html" target="_blank" rel="noopener"><b>بورتفوليو اختبار برمجيات</b><small>خطة اختبار، تقرير أخطاء، ملخص نتائج، وتقرير API — كلها على منتجات حقيقية.</small><span class="go">افتح البورتفوليو ←</span></a>
+    </div>
+
+    <h2 style="margin-top:34px">إزاي بنشتغل</h2>
+    <p class="sub">ثلاث خطوات، مفيش مفاجآت في النص.</p>
+    <div class="steps">
+      <div class="step"><b>1 · المتطلبات</b><span>تبعتلي اللي محتاجه — لينك، صورة، أو حتى وصف بكلامك. أسأل بس عن اللي ناقص فعلًا.</span></div>
+      <div class="step"><b>2 · عرض سعر</b><span>ترجعلك كتابة: النطاق، السعر، ومدة التسليم. مفيش سعر على الصفحة دي لأن كل مشروع ليه حجمه.</span></div>
+      <div class="step"><b>3 · التنفيذ والتسليم</b><span>المشاريع الصغيرة بتتسلّم في 24–48 ساعة، وبعدها تعديلات لحد ما الشغل يطلع زي ما اتفقنا.</span></div>
+    </div>
+  </div>
+
+  <div class="lang-en">
+    <h2>Services</h2>
+    <p class="sub">Eight areas. Take one, or take the whole thing.</p>
+    <div class="grid">
+      <div class="card"><h3><span class="ic">01</span> Web &amp; app development</h3><p>Marketing sites, stores, dashboards and web apps — from scratch or on top of what you already have.</p></div>
+      <div class="card"><h3><span class="ic">02</span> Automation &amp; n8n</h3><p>Connecting your tools and running the repetitive steps on their own: orders, invoices, alerts, reports.</p></div>
+      <div class="card"><h3><span class="ic">03</span> Motion graphics</h3><p>Intros, explainer animations and visual building blocks for videos and ads.</p></div>
+      <div class="card"><h3><span class="ic">04</span> Graphic design</h3><p>Brand identity, posters, social creatives and presentation decks.</p></div>
+      <div class="card"><h3><span class="ic">05</span> Video editing</h3><p>Cutting, sequencing, light colour work and captions for short-form or lessons.</p></div>
+      <div class="card"><h3><span class="ic">06</span> Software testing</h3><p>Test plans, reproducible bug reports, and a closing summary of what was and was not covered.</p></div>
+      <div class="card"><h3><span class="ic">07</span> ERP &amp; accounting</h3><p>Tidy spreadsheets, inventory and accounts systems, and reports you can actually read.</p></div>
+      <div class="card"><h3><span class="ic">08</span> Data &amp; AI agents</h3><p>Cleaning and analysing data, dashboards, and agents that answer and act on repeat tasks.</p></div>
+    </div>
+
+    <h2 style="margin-top:34px">Real work, live right now</h2>
+    <p class="sub">Open any of them and judge for yourself — these are not mockups.</p>
+    <div class="samples">
+      <a class="sample" href="https://tilalcreative.github.io/sufra/" target="_blank" rel="noopener"><b>Sufra — recipe app</b><small>120 recipes across 12 cuisines, search, favourites, shopping list and a cook mode with timers. Works offline.</small><span class="go">Open the site →</span></a>
+      <a class="sample" href="https://eslamkaram-eg.github.io/nour/" target="_blank" rel="noopener"><b>Nour — education platform</b><small>The official Egyptian curriculum for six grades: lessons, practice, student progress and a parent view.</small><span class="go">Open the platform →</span></a>
+      <a class="sample" href="https://eslamkaram-eg.github.io/automation-demo/" target="_blank" rel="noopener"><b>Automation demo</b><small>A workflow that takes a shipping request, validates it, logs it and sends the alert — no manual step.</small><span class="go">See the demo →</span></a>
+      <a class="sample" href="https://eslamkaram-eg.github.io/work-samples/qa-portfolio.html" target="_blank" rel="noopener"><b>QA portfolio</b><small>A test plan, a bug report, a test summary and an API report — all run against real products.</small><span class="go">Open the portfolio →</span></a>
+    </div>
+
+    <h2 style="margin-top:34px">How we work</h2>
+    <p class="sub">Three steps, no surprises in between.</p>
+    <div class="steps">
+      <div class="step"><b>1 · Requirements</b><span>Send what you need — a link, a screenshot, or just a description in your own words. I only ask about what's genuinely missing.</span></div>
+      <div class="step"><b>2 · Quote</b><span>You get it in writing: scope, price and delivery date. No prices on this page, because every project has its own size.</span></div>
+      <div class="step"><b>3 · Build &amp; deliver</b><span>Small projects ship in 24–48 hours, then revisions until it matches what we agreed.</span></div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div class="lang-ar">
+      <h2>عندك مشروع؟</h2>
+      <p>ابعتلي تفاصيل المشروع في رسالة، وهيرجعلك عرض سعر مكتوب بالنطاق والمدة.</p>
+      <a class="btn" href="mailto:eslam.foda@outlook.com?subject=Project%20enquiry">كلّمنا</a>
+      <div class="note">أو رد على الرسالة اللي وصلتك — نفس المكان.</div>
+    </div>
+    <div class="lang-en">
+      <h2>Got a project?</h2>
+      <p>Send me the details and you'll get a written quote with scope and timeline.</p>
+      <a class="btn" href="mailto:eslam.foda@outlook.com?subject=Project%20enquiry">Talk to us</a>
+      <div class="note">Or just reply to the message you got — same place.</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="lang-ar">إسلام كرم · تطوير مواقع وتطبيقات · <a href="mailto:eslam.foda@outlook.com">eslam.foda@outlook.com</a></div>
+    <div class="lang-en">Islam Karam · web &amp; app development · <a href="mailto:eslam.foda@outlook.com">eslam.foda@outlook.com</a></div>
+  </div>
+</footer>
+
+<script>
+function setLang(){
+  var en = document.documentElement.getAttribute('data-lang') === 'en';
+  document.documentElement.setAttribute('data-lang', en ? 'ar' : 'en');
+  document.documentElement.lang = en ? 'ar' : 'en';
+  document.documentElement.dir = en ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').textContent = en ? 'English' : 'العربية';
+  try { localStorage.setItem('lang', en ? 'ar' : 'en'); } catch(e){}
+}
+try {
+  var saved = localStorage.getItem('lang');
+  if (saved === 'en') {
+    document.documentElement.setAttribute('data-lang','en');
+    document.documentElement.lang='en';
+    document.documentElement.dir='ltr';
+    document.getElementById('langBtn').textContent='العربية';
+  }
+} catch(e){}
+</script>
+</body>
+</html>
