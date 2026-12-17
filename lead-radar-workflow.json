@@ -1,0 +1,337 @@
+{
+  "name": "Lead Radar — n8n Jobs feed to ranked digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -620,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://community.n8n.io/c/jobs.rss",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-lead-radar/1.0"
+            }
+          ]
+        }
+      },
+      "name": "Fetch jobs feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -400,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "rss.channel.item",
+        "options": {}
+      },
+      "name": "Split feed items",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "guidelines",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Drop guidelines post",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        40,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.link }}",
+        "options": {
+          "historySize": 5000
+        }
+      },
+      "name": "Only new topics",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        260,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 25,
+        "options": {}
+      },
+      "name": "Limit per run",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Normalize one RSS item from the n8n Community Jobs feed into a scored lead row.\n// No page crawling: title, link, description and pubDate all come from the feed itself.\nconst STOP = /<[^>]+>/g;\nconst PAID = /(?:\\$\\s?\\d|\\d+\\s?(?:usd|eur|gbp)|\\bper hour\\b|\\/hr\\b|\\bhourly\\b|\\bbudget\\b|\\bfixed price\\b|\\brate\\b|\\bsalary\\b|\\bcompensation\\b)/i;\nconst FIT = {n8n:3,automation:3,workflow:2,api:2,webhook:2,integration:2,python:2,scrape:2,data:1,crm:1,sheets:1,airtable:1,zapier:1,arabic:2,'\\u0639\\u0631\\u0628\\u064a':2,supabase:1,openai:1,llm:1};\nconst RED = {'commission only':-4,'revenue share':-3,'equity only':-4,unpaid:-5,volunteer:-5,internship:-3,'free trial':-2,'full-time':-1,'on-site':-2,onsite:-2};\nconst EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/g;\n\nreturn items.map(item => {\n  const t = item.json;\n  const link = t.link || '';\n  const idMatch = link.match(/\\/t\\/(?:[^/]+\\/)?(\\d+)/);\n  const body = (t.description || '').replace(STOP,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'\"').replace(/&#39;/g,\"'\").replace(/\\s+/g,' ').trim();\n  const hay = ((t.title || '') + ' ' + body).toLowerCase();\n  let score = 0; const why = [];\n  for (const [k,w] of Object.entries(FIT)) if (hay.includes(k)) { score += w; why.push(`+${w} ${k}`); }\n  const paid = ((t.title || '') + ' ' + body).match(PAID);\n  if (paid) { score += 3; why.push(`+3 paid signal (${paid[0].trim()})`); }\n  const emails = [...new Set(body.match(EMAIL) || [])];\n  if (emails.length) { score += 2; why.push('+2 public contact'); }\n  for (const [k,w] of Object.entries(RED)) if (hay.includes(k)) { score += w; why.push(`${w} red flag (${k})`); }\n  const created = Date.parse(t.pubDate || '');\n  const age = isNaN(created) ? 0 : Math.max(Math.floor((Date.now() - created) / 86400000), 0);\n  score -= Math.min(age * 0.2, 3); why.push(`-${Math.min(age*0.2,3).toFixed(1)} age ${age}d`);\n  return { json: {\n    id: idMatch ? Number(idMatch[1]) : null, posted: isNaN(created) ? '' : new Date(created).toISOString().slice(0,10),\n    age_days: age, title: t.title, url: link, score: Math.round(score*100)/100,\n    contact_emails: emails.join('; '), reasons: why.join(' | '), excerpt: body.slice(0,220)\n  }};\n});\n"
+      },
+      "name": "Normalize + score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "sortFields": {
+          "values": [
+            {
+              "fieldName": "score",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Rank",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = items.map(i => i.json);\nconst top = rows.slice(0, 8);\nconst lines = [\n  `# n8n Jobs - ranked digest (${new Date().toISOString().slice(0,16).replace('T',' ')} UTC)`,\n  '',\n  `New leads after de-dupe: **${rows.length}** · shown **${top.length}**`,\n  ''\n];\ntop.forEach((r, i) => {\n  lines.push(`## ${i+1}. [${r.title}](${r.url})`);\n  lines.push(`score **${r.score}** · posted ${r.posted} (${r.age_days}d) · contact: ${r.contact_emails || '-'}`);\n  lines.push(`_${r.reasons}_`, '', `> ${r.excerpt.slice(0,180)}`, '');\n});\nreturn [{ json: { markdown: lines.join('\\n'), count: rows.length } }];"
+      },
+      "name": "Build digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "fileName": "/data/digest.md",
+        "dataPropertyName": "markdown",
+        "options": {}
+      },
+      "name": "Save digest",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "leads.csv"
+        }
+      },
+      "name": "Save leads CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1580,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "xmlToJson",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "xml-parse",
+      "name": "Parse RSS",
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -40
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch jobs feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch jobs feed": {
+      "main": [
+        [
+          {
+            "node": "Parse RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drop guidelines post": {
+      "main": [
+        [
+          {
+            "node": "Only new topics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only new topics": {
+      "main": [
+        [
+          {
+            "node": "Limit per run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit per run": {
+      "main": [
+        [
+          {
+            "node": "Normalize + score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize + score": {
+      "main": [
+        [
+          {
+            "node": "Rank",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank": {
+      "main": [
+        [
+          {
+            "node": "Build digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save leads CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build digest": {
+      "main": [
+        [
+          {
+            "node": "Save digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split feed items": {
+      "main": [
+        [
+          {
+            "node": "Drop guidelines post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse RSS": {
+      "main": [
+        [
+          {
+            "node": "Split feed items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
