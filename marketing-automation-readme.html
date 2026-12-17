@@ -1,0 +1,35 @@
+<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Marketing automation — how to run it</title><style>body{margin:0;font:16px/1.65 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0f172a;background:#f8fafc}.wrap{max-width:760px;margin:0 auto;padding:42px 20px 64px}h1{font-size:28px;margin:0 0 16px}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin:30px 0 10px}pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;font-size:13px;overflow-x:auto}code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:13.5px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}th{font-size:11px;text-transform:uppercase;color:#64748b}a{color:#0e7490}</style></head><body><div class='wrap'><h1>Marketing automation system — how to run and verify it yourself</h1>
+<p>Everything in this folder runs offline. Nothing is sent to Google Sheets, email or any external service
+until you connect credentials, and no real customer data is used anywhere.</p>
+<h2>What is here</h2>
+<table><tr><th>File</th><th>What it is</th></tr><tr><td><code>marketing-automation-workflow.v2.json</code></td><td>The n8n workflow to import (18 nodes)</td></tr><tr><td><code>marketing-automation-workflow.v1.bak.json</code></td><td>The first version, kept as a backup before the v2 changes</td></tr><tr><td><code>marketing_automation_v2.py</code></td><td>The same pipeline as a script, with a persistent state file, retries and CRM rules</td></tr><tr><td><code>run_tests.py</code></td><td>The test suite — 56 cases, writes <code>test-report.md</code> and <code>test-report.json</code></td></tr><tr><td><code>test-dataset.json</code></td><td>20 test leads used for the end-to-end run</td></tr><tr><td><code>state.json</code></td><td>De-duplication state (created on the first run)</td></tr><tr><td><code>CHANGES-v1-v2.md</code></td><td>What changed between the two workflow versions</td></tr></table>
+<h2>Run the tests (no installation needed)</h2>
+<pre>python3 run_tests.py
+</pre>
+<p>It prints <code>cases / passed / failed</code> and writes the full table to <code>test-report.md</code>.
+A case that crashes counts as a failure — nothing is skipped silently.</p>
+<h2>Run the pipeline end to end, twice</h2>
+<pre>rm -f state.json
+python3 marketing_automation_v2.py --batch test-dataset.json --state state.json   # first run
+python3 marketing_automation_v2.py --batch test-dataset.json --state state.json   # second run
+</pre>
+<p>First run: 14 accepted, 4 rejected, 2 duplicates, 10 notifications.
+Second run on the same data: 0 accepted, 16 duplicates, 0 notifications — the persistent state file
+is what stops the same lead being written or notified twice.</p>
+<h2>Run it inside n8n (your machine, not ours)</h2>
+<p>Our build environment cannot install n8n (a 120-second command limit and a memory limit kill the
+install), so the &quot;tested inside n8n&quot; box stays empty until someone runs it where n8n can be installed.</p>
+<pre>npx n8n                       # starts n8n on http://localhost:5678
+</pre>
+<p>Then: <b>Workflows → Import from file →</b> <code>marketing-automation-workflow.v2.json</code>.</p>
+<p>Before it does anything real you must connect three things:</p>
+<ol><li><b>Google Sheets</b> credentials, and a sheet with a <code>Leads</code> tab; set the document id where the node says</li><li><b>Email</b> credentials for the notification and the daily report (the two <code>emailSend</code> nodes).</li><li>An <b>error workflow</b> id in the workflow settings (<code>PASTE_ERROR_WORKFLOW_ID</code>) so failures land</li></ol>
+<p>Test it without touching a real sheet or inbox: open the <b>Append to leads sheet</b> node and use
+&quot;Test step&quot; with the sample data from <code>test-dataset.json</code>; the code nodes run without any credentials.</p>
+<h2>Re-running after a reboot</h2>
+<p>There is no daemon here. To start again:</p>
+<pre>cd marketing-automation
+npx n8n                  # the workflow is stored in n8n&#x27;s own database after import
+</pre>
+<p>The state file is the only thing this folder keeps between runs; delete it to start the de-duplication
+from zero.</p><div style='margin-top:34px;padding-top:16px;border-top:1px solid #e2e8f0;color:#64748b;font-size:14px'>Tilal Creative · <a href='./marketing-automation-n8n.html'>back to the sample</a></div></div></body></html>
