@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case study — turning a noisy jobs feed into five lines a day</title>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0e7490}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f8fafc}
+.wrap{max-width:720px;margin:0 auto;padding:44px 20px 64px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 30px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:30px 0 8px}
+p{margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px}
+.big{display:flex;gap:26px;flex-wrap:wrap;margin:8px 0 0}
+.big div{min-width:120px}
+.big b{display:block;font-size:26px;line-height:1.1}
+.big span{color:var(--muted);font-size:13px}
+.price{background:#0f172a;color:#fff;border-radius:12px;padding:22px 24px;margin-top:22px}
+.price b{font-size:24px}
+.price small{color:#94a3b8;display:block;margin-top:6px;font-size:14px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:9px;font-weight:600;margin-top:14px}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent)}
+</style></head><body><div class="wrap">
+
+<h1>Case study: a jobs feed that used to eat 20 minutes a day</h1>
+<p class="sub">Small automation, built and measured — not a mockup.</p>
+
+<h2>Problem</h2>
+<div class="card">
+<p>A forum's jobs section publishes a feed that is mostly noise: unpaid posts, commission-only offers, on-site roles in another country, and the same post repeated. Reading it every day costs time, and the one post worth answering is easy to miss.</p>
+</div>
+
+<h2>Solution</h2>
+<div class="card">
+<p>An n8n workflow that reads the feed's own published RSS — one request per run, no crawling — then normalises the text, drops anything already reported (persistent state), scores each post on a transparent rule set, and writes a ranked digest plus a CSV. Every score carries the reasons that produced it, so nothing is a black box.</p>
+<p style="margin-bottom:0"><b>Scoring:</b> +3 automation keywords, +2 API/webhook/integration, +2 Arabic, +3 a paid signal, +2 a public contact address, minus red flags (commission-only, unpaid, equity-only, internship, on-site) and a small recency penalty.</p>
+</div>
+
+<h2>Result — measured on the live feed</h2>
+<div class="card">
+<div class="big">
+  <div><b>13</b><span>items in the feed</span></div>
+  <div><b>8</b><span>new after de-dupe</span></div>
+  <div><b>5</b><span>ranked and shown</span></div>
+  <div><b>1.07 s</b><span>one run, one request</span></div>
+  <div><b>0</b><span>new rows on the second run</span></div>
+</div>
+<p style="margin-top:14px;color:#64748b;font-size:14px;margin-bottom:0">A stateless version of the same script re-writes every row on every run — one duplicate row per item per run. The difference is the saved state, not a bigger model.</p>
+</div>
+
+<div class="price">
+  <b>From $150</b> · delivered in 3–4 working days
+  <small>Scope: your feed or inbox, your keywords, your red flags, the ranked digest delivered where you want it (email, Sheet or Telegram), plus the importable workflow file and a walkthrough call. Fixed price agreed before we start.</small>
+</div>
+
+<a class="btn" href="./lead-radar-n8n.html">See how it works →</a>
+
+<div class="foot">Tilal Creative · websites, automation, testing · <a href="https://tilalcreative.github.io/">tilalcreative.github.io</a><br>
+Public feed, public post bodies, our own code. Every figure above comes from recorded runs.</div>
+</div></body></html>
