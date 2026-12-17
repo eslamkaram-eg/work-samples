@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automation work samples — n8n workflows you can import</title>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0e7490}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f8fafc}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 60px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 28px}
+.item{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;text-decoration:none;color:var(--ink)}
+.item:hover{border-color:var(--accent)}
+.item h2{font-size:18px;margin:0 0 6px}
+.item p{margin:0;color:var(--muted);font-size:14.5px}
+.metric{color:var(--accent);font-weight:600;font-size:14px;margin-top:8px;display:block}
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent)}
+</style></head><body><div class="wrap">
+
+<h1>Automation work samples</h1>
+<p class="sub">Three small, importable n8n builds. Each one ships with the workflow file and the real numbers from running it — not a mockup.</p>
+
+<a class="item" href="./quote-intake-n8n.html">
+  <h2>Quote request intake — form to queue to acknowledgement</h2>
+  <p>Request form → validation → one sheet queue → automatic acknowledgement with a reference → daily digest.</p>
+  <span class="metric">4 test requests: 2 accepted, 1 duplicate dropped, 1 invalid contact dropped</span>
+</a>
+
+<a class="item" href="./lead-radar-n8n.html">
+  <h2>Lead Radar — a feed turned into a ranked digest</h2>
+  <p>RSS → normalise → de-dupe against saved state → transparent scoring → ranked digest and CSV.</p>
+  <span class="metric">13 feed items → 8 new → 5 shown, 1.07 s, second run 0 new rows</span>
+</a>
+
+<a class="item" href="./webhook-sink-n8n.html">
+  <h2>Idempotent webhook sink — de-dupe and retry before the write</h2>
+  <p>At-least-once delivery handled properly: one row per event, and a 5xx becomes a retry instead of a lost event.</p>
+  <span class="metric">1,000 events with 10% duplicates and 5% failures: 0 duplicates, 0 lost</span>
+</a>
+
+<div class="foot">Tilal Creative · websites, automation, testing · <a href="https://tilalcreative.github.io/">tilalcreative.github.io</a></div>
+</div></body></html>
