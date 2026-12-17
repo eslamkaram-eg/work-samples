@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead Radar — n8n feed to a ranked digest</title>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0e7490}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f8fafc}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 60px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 28px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:32px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+ol,ul{margin:0 0 0 20px;padding:0}li{margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;font-size:12.5px;line-height:1.5;overflow-x:auto}
+code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:13px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:9px;font-weight:600;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent)}
+</style></head><body><div class="wrap">
+
+<h1>Lead Radar — a feed turned into a ranked digest</h1>
+<p class="sub">A small n8n automation that turns a noisy jobs feed into five lines a person can act on in a minute: read the feed, normalise, drop what was already seen, score fit and red flags, emit a ranked digest and a CSV.</p>
+
+<h2>What it does</h2>
+<div class="card"><ol>
+<li>Reads the forum's own published RSS feed — one request per run, no crawling, no per-thread fetches.</li>
+<li>Normalises the HTML and removes duplicates against a persistent state file, so nothing is reported twice.</li>
+<li>Scores each item on a transparent rule set (automation keywords, API/webhook work, Arabic, a paid signal, a public contact) minus red flags (commission-only, unpaid, equity-only, internship, on-site).</li>
+<li>Sorts, limits, and writes a digest plus a CSV — every score ships with the reasons that produced it.</li>
+</ol></div>
+
+<h2>Measured on a live run (10 Dec 2026)</h2>
+<pre>feed items: 13   new after de-dupe: 8   ranked and shown: 5   with a public contact: 1
+one HTTP request, 1.07 s
+second run: 0 new rows, digest preserved
+stateless version of the same script: one duplicate row per item per run</pre>
+
+<h2>What is in the file</h2>
+<table>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>Workflow</td><td>12 nodes: schedule → HTTP → XML → split → filter → remove duplicates (persistent) → limit → code (score) → sort → code (digest) → write</td></tr>
+<tr><td>Same pipeline as a script</td><td>So the logic can be run and verified without an n8n instance</td></tr>
+<tr><td>State file</td><td>Idempotency: the ids already reported</td></tr>
+</table>
+
+<h2>Get it</h2>
+<div class="card">
+  <div style="margin-bottom:10px">Importable n8n workflow, plus the standalone script and the last real output. Point it at any RSS feed and set your own keywords.</div>
+  <a class="btn" href="./lead-radar-workflow.json" download>Download the workflow (JSON)</a>
+  <a class="btn alt" href="https://tilalcreative.github.io/">Ask about it</a>
+</div>
+
+<div class="foot">Tilal Creative · websites, automation, testing · <a href="https://tilalcreative.github.io/">tilalcreative.github.io</a><br>
+Public feed, public post bodies, our own code. Every figure above comes from the recorded runs; no client data is included.</div>
+</div></body></html>
