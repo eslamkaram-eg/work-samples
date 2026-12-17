@@ -1,0 +1,487 @@
+{
+  "name": "Marketing automation system — capture to report",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Lead form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "b2c4d8e1-2222-4b3c-8d4e-000000000002"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Validate, then de-duplicate on email/phone.\nconst EMAIL=/^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$/, PHONE=/^\\+?\\d{9,15}$/;\nconst seen = $('Validate & de-dupe').first().json.__seen || [];\nconst out=[];\nfor (const item of $input.all()) {\n  const l=item.json.body||item.json;\n  const bad=[];\n  if(!(l.name||'').trim()) bad.push('missing name');\n  if(!(EMAIL.test(l.email||'')||PHONE.test((l.phone||'').replace(/ /g,'')))) bad.push('invalid contact');\n  if((l.message||'').trim().length<4) bad.push('empty message');\n  const key=((l.email||l.phone)||'').toLowerCase();\n  const dup = seen.includes(key);\n  out.push({json:{...l, key, valid: bad.length===0 && !dup, reject_reason: bad.join(', ')||(dup?'duplicate':'')}});\n}\nreturn out;"
+      },
+      "name": "Validate & de-dupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Transparent score -> serious / general inquiry / spam.\nconst SERIOUS=['budget','quote','proposal','ready to start','need it this week','invoice','contract','ميزانية','عرض سعر','جاهز','محتاج','هذا الأسبوع'];\nconst GENERAL=['info','question','how much','do you','curious','استفسار','سؤال','بكام','هل'];\nconst SPAM=['seo service','backlinks','guest post','crypto','loan','casino','followers','سيو','متابعين'];\nconst out=[];\nfor (const item of $input.all()) {\n  const l=item.json; const t=(l.message||'').toLowerCase();\n  let cls='general inquiry', score=0;\n  if (SPAM.some(w=>t.includes(w))) { cls='spam'; }\n  else {\n    if (SERIOUS.some(w=>t.includes(w))) score+=2;\n    if (l.company) score+=1;\n    if (['referral','linkedin'].includes(l.source)) score+=1;\n    if ((l.message||'').length>60) score+=1;\n    if (!(GENERAL.some(w=>t.includes(w)) && score<2)) cls = score>=3 ? 'serious' : 'general inquiry';\n  }\n  out.push({json:{...l, class:cls, score, crm_status:'New', notify_team: cls==='serious'}});\n}\nreturn out;"
+      },
+      "name": "Classify & score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.class }}",
+              "rightValue": "spam",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Spam?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        900,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "name": "Drop spam",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "name": "Append to leads sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "crm_status": "New"
+          },
+          "matchingColumns": [
+            "key"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "name": "Set CRM status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1340,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c3",
+              "leftValue": "={{ $json.class }}",
+              "rightValue": "serious",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Serious lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "alerts@example.com",
+        "toEmail": "sales@example.com",
+        "subject": "=New serious lead: {{ $json.company || $json.name }}",
+        "emailFormat": "text",
+        "text": "=A serious lead came in from {{ $json.source }}.\n\nName: {{ $json.name }}\nCompany: {{ $json.company }}\nEmail: {{ $json.email }}\nMessage: {{ $json.message }}",
+        "options": {}
+      },
+      "name": "Notify team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1780,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Follow-up sequence per class, and the daily-report row.\nconst out=[];\nfor (const item of $input.all()) {\n  const l=item.json;\n  l.follow_up = l.class==='serious'\n    ? 'day 1: thank-you + case study | day 3: check-in | day 7: last call'\n    : 'day 1: answer + one question | day 5: soft check-in';\n  l.received = new Date().toISOString();\n  out.push({json:l});\n}\nreturn out;"
+      },
+      "name": "Build follow-up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        420
+      ]
+    },
+    {
+      "parameters": {},
+      "name": "Log rejected",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 18 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Daily report 18:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "name": "Read leads sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Daily report: leads, serious, conversion rate.\nconst rows=$input.all().map(i=>i.json);\nconst today=new Date().toISOString().slice(0,10);\nconst day=rows.filter(r=>String(r.received||'').slice(0,10)===today);\nconst serious=day.filter(r=>r.class==='serious');\nconst body='Leads today: '+day.length+'\\nSerious: '+serious.length+'\\nGeneral: '+(day.length-serious.length)\n  +'\\nReady-to-buy rate: '+Math.round(100*serious.length/Math.max(day.length,1))+'%\\n\\n'\n  +day.slice(0,15).map(r=>'- ['+r.class+'] '+(r.company||r.name||'')+' · '+(r.source||'')).join('\\n');\nreturn [{json:{subject:'Lead report — '+today, body}}];"
+      },
+      "name": "Build report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "alerts@example.com",
+        "toEmail": "sales@example.com",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body }}",
+        "options": {}
+      },
+      "name": "Send report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        660,
+        700
+      ]
+    }
+  ],
+  "connections": {
+    "Lead form": {
+      "main": [
+        [
+          {
+            "node": "Validate & de-dupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & de-dupe": {
+      "main": [
+        [
+          {
+            "node": "Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "node": "Classify & score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify & score": {
+      "main": [
+        [
+          {
+            "node": "Spam?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spam?": {
+      "main": [
+        [
+          {
+            "node": "Drop spam",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append to leads sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to leads sheet": {
+      "main": [
+        [
+          {
+            "node": "Set CRM status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set CRM status": {
+      "main": [
+        [
+          {
+            "node": "Serious lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Serious lead?": {
+      "main": [
+        [
+          {
+            "node": "Notify team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify team": {
+      "main": [
+        [
+          {
+            "node": "Build follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily report 18:00": {
+      "main": [
+        [
+          {
+            "node": "Read leads sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read leads sheet": {
+      "main": [
+        [
+          {
+            "node": "Build report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build report": {
+      "main": [
+        [
+          {
+            "node": "Send report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
