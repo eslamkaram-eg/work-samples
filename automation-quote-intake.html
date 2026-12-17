@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quote request intake — n8n workflow sample</title>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0e7490}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f8fafc}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 60px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 28px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:32px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+ol,ul{margin:0 0 0 20px;padding:0}li{margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;font-size:12.5px;line-height:1.5;overflow-x:auto}
+code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:13px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:9px;font-weight:600;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.offer{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.price{font-size:26px;font-weight:700}
+.price small{font-size:13px;font-weight:400;color:var(--muted)}
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent)}
+</style></head><body><div class="wrap">
+
+<h1>Quote request intake — n8n workflow</h1>
+<p class="sub">A working automation sample: form → validation → one queue → automatic acknowledgement → daily digest. Importable into n8n as-is.</p>
+
+<h2>What it does</h2>
+<div class="card"><ol>
+<li>A request form (or any POST) hits one webhook: name, email or phone, destination, dates, travellers, budget, message.</li>
+<li>Each request is validated (real email or phone), de-duplicated, and urgency words set a priority.</li>
+<li>The request is appended as one row to a single Google Sheet, and the traveller gets an acknowledgement with a reference number within seconds.</li>
+<li>At 08:00 the front desk receives one digest of the day's requests, high priority first.</li>
+</ol></div>
+
+<h2>Tested on sample data (17 Dec 2026)</h2>
+<pre>input: 4  accepted: 2  dropped: 2
+  dropped  Sara Ali — duplicate in this batch
+  dropped  Omar — invalid contact
+  REQ-625742-0  high    Sara Ali   Georgia  2 travellers
+  REQ-625748-3  high    Noura      Bali     4 travellers
+
+digest 2026-12-17: New today: 2 (high: 1, normal: 1)
+  - [high]   Sara Ali · Georgia · 12 Jan · 2 travellers
+  - [normal] Noura    · Bali    · 3 Feb  · 4 travellers</pre>
+
+<h2>The ten nodes</h2>
+<table>
+<tr><th>Node</th><th>Type</th><th>Job</th></tr>
+<tr><td>Quote form</td><td>Webhook</td><td>Receives <code>POST /quote-request</code></td></tr>
+<tr><td>Validate &amp; score</td><td>Code</td><td>Contact check, duplicates, priority, reference, acknowledgement text</td></tr>
+<tr><td>Valid request?</td><td>IF</td><td>Splits good requests from dropped ones</td></tr>
+<tr><td>Append to queue</td><td>Google Sheets</td><td>One row per request</td></tr>
+<tr><td>Send acknowledgement</td><td>Email</td><td>Replies with the reference number</td></tr>
+<tr><td>Every morning 08:00</td><td>Schedule</td><td>Cron <code>0 8 * * *</code></td></tr>
+<tr><td>Read queue · Build digest · Send digest</td><td>Sheets · Code · Email</td><td>Daily list, high priority first</td></tr>
+</table>
+
+<h2>Get the workflow</h2>
+<div class="card offer">
+  <div>
+    <div class="price">$120 <small>one time · delivered in 3 working days</small></div>
+    <div style="color:#64748b;font-size:14px">You get the workflow file, the sheet template, and one walkthrough call to connect your own form and mailbox.</div>
+  </div>
+  <div>
+    <a class="btn" href="./quote-intake-workflow.json" download>Download the workflow (JSON)</a>
+    <a class="btn alt" href="https://tilalcreative.github.io/">Ask about it</a>
+  </div>
+</div>
+
+<div class="foot">Tilal Creative · websites, automation, testing · <a href="https://tilalcreative.github.io/">tilalcreative.github.io</a><br>
+Sample data only; no client data is included. The logic was run and verified before publishing.</div>
+</div></body></html>
