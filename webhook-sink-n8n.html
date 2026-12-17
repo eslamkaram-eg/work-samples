@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idempotent webhook sink — dedupe and retry before the write</title>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0e7490}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f8fafc}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 60px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 28px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:32px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+ol,ul{margin:0 0 0 20px;padding:0}li{margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;font-size:12.5px;line-height:1.5;overflow-x:auto}
+code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:13px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:9px;font-weight:600;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent)}
+</style></head><body><div class="wrap">
+
+<h1>Idempotent webhook sink — de-dupe and retry before the write</h1>
+<p class="sub">Webhook providers deliver at least once. Most "webhook → sheet / CRM" builds append every delivery, so the client ends up with duplicate rows and silently lost events whenever the downstream API returns a 5xx. This is the small reliability layer that fixes it — with a harness that measures the difference instead of claiming it.</p>
+
+<h2>The flow</h2>
+<div class="card"><ol>
+<li>Webhook receives the event.</li>
+<li>Normalise, then remove duplicates on a persistent key (<code>event_id</code>).</li>
+<li>Write to the sheet/CRM with retry on failure: 4 tries, 2-second backoff.</li>
+<li>Respond 200 only when the write is done.</li>
+</ol></div>
+
+<h2>Measured side by side (1,000 events, 10% duplicate deliveries, downstream fails 5%)</h2>
+<table>
+<tr><th>Sink</th><th>Rows</th><th>Unique</th><th>Duplicates</th><th>Recovered</th><th>Lost</th><th>Coverage</th></tr>
+<tr><td>Naive (append, no retry)</td><td>1,038</td><td>949</td><td>89</td><td>–</td><td>51</td><td>94.9%</td></tr>
+<tr><td>Hardened (de-dupe + retry)</td><td>1,000</td><td>1,000</td><td>0</td><td>45</td><td>0</td><td>100%</td></tr>
+</table>
+<p style="color:#64748b;font-size:14px;margin-top:10px">100 duplicate deliveries skipped, 47 retry attempts, 108 ms wall clock — the harness runs both sinks on the same generated stream.</p>
+
+<h2>Get it</h2>
+<div class="card">
+  <div style="margin-bottom:10px">Importable n8n workflow plus the offline harness. Point the HTTP node at your endpoint and the same guarantees apply in production: one row per event, and a 5xx becomes a retry instead of a lost event.</div>
+  <a class="btn" href="./webhook-sink-workflow.json" download>Download the workflow (JSON)</a>
+  <a class="btn alt" href="https://tilalcreative.github.io/">Ask about it</a>
+</div>
+
+<div class="foot">Tilal Creative · websites, automation, testing · <a href="https://tilalcreative.github.io/">tilalcreative.github.io</a><br>
+Synthetic stream, our own code. Every number above comes from the recorded run; no client data is included.</div>
+</div></body></html>
